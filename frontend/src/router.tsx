@@ -1,0 +1,36 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { AppShell } from './layout/AppShell';
+import { Dashboard } from './pages/Dashboard';
+import { Contracts } from './pages/Contracts';
+import { Templates } from './pages/Templates';
+import { NewContract } from './pages/NewContract';
+import { Signatures } from './pages/Signatures';
+import { ContractManager } from './pages/ContractManager';
+import { Obras } from './pages/Obras';
+import { ObraDetail } from './pages/ObraDetail';
+import { PurchaseOrders } from './pages/PurchaseOrders';
+import { Reports } from './pages/Reports';
+import { Settings } from './pages/Settings';
+import { Users } from './pages/Users';
+
+export const router = createBrowserRouter([
+  {
+    path: '/',
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="/dashboard" replace /> },
+      { path: 'dashboard', element: <Dashboard /> },
+      { path: 'contratos', element: <Contracts /> },
+      { path: 'contratos/novo', element: <NewContract /> },
+      { path: 'templates', element: <Templates /> },
+      { path: 'assinaturas', element: <Signatures /> },
+      { path: 'gerenciador', element: <ContractManager /> },
+      { path: 'obras', element: <Obras /> },
+      { path: 'obras/:id', element: <ObraDetail /> },
+      { path: 'ordens-compra', element: <PurchaseOrders /> },
+      { path: 'relatorios', element: <Reports /> },
+      { path: 'parametrizacao', element: <Settings /> },
+      { path: 'usuarios', element: <Users /> },
+    ],
+  },
+]);
