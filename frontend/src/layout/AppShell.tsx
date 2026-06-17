@@ -35,12 +35,12 @@ function NavRail({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <div className="flex h-full flex-col">
       <div className="flex items-center gap-3 px-6 py-6">
-        <span className="grid h-9 w-9 place-items-center rounded-md bg-signature-500 font-display text-lg font-bold text-paper">
+        <span className="grid h-9 w-9 shrink-0 -rotate-3 place-items-center rounded-[5px] border border-signature-400/60 bg-signature-600 font-display text-lg font-bold tracking-tight text-paper shadow-[0_1px_0_rgba(0,0,0,0.3)]">
           C
         </span>
         <div className="leading-tight">
           <div className="font-display text-base font-semibold text-paper">Contratos</div>
-          <div className="text-xs text-ink-300">&amp; Gestão de Obras</div>
+          <div className="eyebrow text-signature-300">Mesa de trabalho</div>
         </div>
       </div>
       <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-2">
@@ -58,10 +58,10 @@ function NavRail({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   className={({ isActive }) =>
                     cn(
-                      'block rounded-md border-l-2 px-3 py-2 text-sm font-medium transition',
+                      'block border-l-2 px-3 py-2 text-sm transition',
                       isActive
-                        ? 'border-signature-500 bg-signature-500/15 text-paper'
-                        : 'border-transparent text-ink-200 hover:bg-ink-800 hover:text-paper',
+                        ? 'border-signature-500 bg-signature-600/25 font-semibold text-paper'
+                        : 'border-transparent font-medium text-ink-200 hover:border-ink-600 hover:bg-ink-800 hover:text-paper',
                     )
                   }
                 >
@@ -139,6 +139,10 @@ export function AppShell() {
           <div className="font-display text-sm font-semibold text-ink-900 lg:hidden">
             Contratos &amp; Obras
           </div>
+          <div className="mr-auto hidden items-baseline gap-2 lg:flex">
+            <span className="eyebrow text-ink-400">Escritório</span>
+            <span className="font-display text-sm font-semibold text-ink-700">Contratos &amp; Obras</span>
+          </div>
           <div className="ml-auto flex items-center gap-3">
             <label className="hidden items-center gap-2 rounded-md border border-ink-300 bg-surface px-3 py-1.5 text-sm text-ink-500 sm:flex">
               <IconSearch className="text-ink-400" />
@@ -146,8 +150,11 @@ export function AppShell() {
                 type="search"
                 placeholder="Buscar contratos, obras, O.C..."
                 aria-label="Busca global"
-                className="w-56 bg-transparent placeholder:text-ink-400 focus:outline-none"
+                className="w-52 bg-transparent placeholder:text-ink-400 focus:outline-none"
               />
+              <kbd className="ui-num rounded border border-ink-200 bg-ink-50 px-1.5 text-[10px] leading-5 text-ink-400">
+                ⌘K
+              </kbd>
             </label>
             <UserMenu />
           </div>
