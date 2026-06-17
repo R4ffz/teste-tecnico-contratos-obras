@@ -10,5 +10,6 @@ export * from './Upload';
 export * from './Timeline';
 export * from './Checklist';
 export * from './VigenciaMeter';
+export * from './BudgetBar';
 export * from './LifecycleStepper';
 export * from './icons';
