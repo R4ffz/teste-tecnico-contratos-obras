@@ -9,7 +9,6 @@ type AuthState = {
   logout: () => void;
 };
 
-// Store de autenticação. Integração real (login/persistência) entra na Etapa 7.
 export const useAuthStore = create<AuthState>((set) => ({
   user: null,
   token: null,

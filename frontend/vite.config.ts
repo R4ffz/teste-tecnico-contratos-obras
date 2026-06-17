@@ -6,7 +6,6 @@ export default defineConfig({
   server: {
     port: 5173,
     proxy: {
-      // Encaminha chamadas /api para a API Express em desenvolvimento.
       '/api': 'http://localhost:3333',
     },
   },

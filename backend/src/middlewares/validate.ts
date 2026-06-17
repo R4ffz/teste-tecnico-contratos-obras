@@ -3,7 +3,6 @@ import { ZodTypeAny } from 'zod';
 
 type Source = 'body' | 'query' | 'params';
 
-// Valida e tipa a entrada da requisição com um schema Zod.
 export const validate =
   (schema: ZodTypeAny, source: Source = 'body') =>
   (req: Request, _res: Response, next: NextFunction) => {
