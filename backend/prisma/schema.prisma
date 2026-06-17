@@ -109,20 +109,22 @@ enum CustoCategoria {
 }
 
 enum PurchaseOrderStatus {
-  ABERTA
+  RASCUNHO
+  EMITIDA
   APROVADA
-  RECEBIDA
   CANCELADA
+  CONCLUIDA
 }
 
 model Company {
   id        String   @id @default(uuid())
   name      String
-  cnpj      String?  @unique
-  email     String?
-  phone     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  cnpj        String?  @unique
+  email       String?
+  phone       String?
+  poSequence  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   users             User[]
   contracts         Contract[]
@@ -384,7 +386,7 @@ model PurchaseOrder {
   supplierDoc  String?
   items        Json
   total        Decimal             @default(0) @db.Decimal(14, 2)
-  status       PurchaseOrderStatus @default(ABERTA)
+  status       PurchaseOrderStatus @default(RASCUNHO)
   issuedAt     DateTime?
   createdAt    DateTime            @default(now())
   updatedAt    DateTime            @updatedAt

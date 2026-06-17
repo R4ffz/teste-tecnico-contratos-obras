@@ -16,7 +16,6 @@ export function createApp() {
   app.use(express.urlencoded({ extended: true }));
   if (env.NODE_ENV !== 'test') app.use(morgan('dev'));
 
-  app.use('/uploads', express.static(env.UPLOAD_DIR));
   app.use('/api', router);
 
   app.use(notFound);

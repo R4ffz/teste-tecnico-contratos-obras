@@ -126,6 +126,41 @@ Categorias de custo: MATERIAL, MAO_DE_OBRA, SERVICO_TERCEIROS, EQUIPAMENTO, TAXA
 MANUTENCAO, OUTROS. O progresso financeiro (`realizado`) soma `obra_custos`; manutenções são
 eventos operacionais (custos eventuais entram como `obra_custos` categoria MANUTENCAO).
 
+## Ordens de Compra — `/purchase-orders`
+
+O.C. vinculada a obra, com CNPJ pagador, itens e status controlado. Escopo por `companyId`.
+
+| Método | Rota                            | Role          | Descrição |
+| ------ | ------------------------------- | ------------- | --------- |
+| GET    | `/purchase-orders`              | autenticado   | Lista (filtros `obraId`, `status`). |
+| POST   | `/purchase-orders`              | ADMIN, GESTOR | Cria O.C. (RASCUNHO). Número sequencial por empresa; total calculado no servidor. |
+| GET    | `/purchase-orders/:id`          | autenticado   | Detalhe. |
+| PATCH  | `/purchase-orders/:id`          | ADMIN, GESTOR | Edita (apenas em RASCUNHO). |
+| POST   | `/purchase-orders/:id/emit`     | ADMIN, GESTOR | Emite (RASCUNHO → EMITIDA, define `issuedAt`); bloqueia edição. |
+| POST   | `/purchase-orders/:id/status`   | ADMIN, GESTOR | Transição de status (`APROVADA`, `CANCELADA`, `CONCLUIDA`). |
+| DELETE | `/purchase-orders/:id`          | ADMIN, GESTOR | Exclui (apenas RASCUNHO; emitidas usam cancelamento). |
+
+Status: RASCUNHO → EMITIDA → APROVADA → CONCLUIDA; CANCELADA a partir de qualquer não-final.
+Itens: `{ description, quantity, unit?, unitPrice }` (total por item e total da O.C. calculados pelo
+servidor). `cnpjPagador` informado na O.C. ou herdado do CNPJ da empresa.
+
+## Uploads — `/uploads`
+
+Gerenciamento documental local. Arquivos só são persistidos com metadata no banco; nunca expõe
+arquivos de outra empresa (sem servidor estático público).
+
+| Método | Rota                       | Role          | Descrição |
+| ------ | -------------------------- | ------------- | --------- |
+| POST   | `/uploads`                 | autenticado   | Anexa arquivo (multipart `file` + `entityType` + `entityId`). |
+| GET    | `/uploads?entityType=&entityId=` | autenticado | Lista arquivos de uma entidade. |
+| GET    | `/uploads/:id/download`    | autenticado   | Baixa o arquivo (escopo por empresa). |
+| DELETE | `/uploads/:id`             | ADMIN, GESTOR | Remove arquivo (disco + metadata). |
+
+`entityType` ∈ {contract, obra, obra_vistoria, obra_maintenance, purchase_order}; o `entityId` é
+validado como pertencente à empresa. Tipos aceitos: JPEG, PNG, WEBP, GIF, PDF; tamanho máx.
+`MAX_UPLOAD_MB`. Metadata: entityType, entityId, filename, originalName, mimeType, size, path,
+uploadedById, companyId.
+
 ## Assinatura Eletrônica — `/signatures`
 
 Encaminhamento de contrato para assinatura por canal. Cria uma `signature_request` por signatário,
@@ -171,6 +206,8 @@ As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, 
 - `obra.created`, `obra.updated`, `obra.status.changed`, `obra.deleted`
 - `obra.step.created`, `obra.step.updated`, `obra.step.deleted`
 - `obra.vistoria.created`, `obra.custo.created`, `obra.custo.deleted`, `obra.maintenance.created`, `obra.maintenance.deleted`
+- `purchase_order.created`, `purchase_order.updated`, `purchase_order.emitted`, `purchase_order.status.changed`, `purchase_order.deleted`
+- `upload.created`, `upload.deleted`
 
 ## Multi-tenant e segurança
 
