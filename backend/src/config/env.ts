@@ -14,6 +14,8 @@ const schema = z.object({
   JWT_EXPIRES_IN: z.string().default('1d'),
   UPLOAD_DIR: z.string().default('uploads'),
   MAX_UPLOAD_MB: z.coerce.number().default(10),
+  EMBEDDING_PROVIDER: z.string().optional(),
+  EMBEDDING_API_KEY: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);

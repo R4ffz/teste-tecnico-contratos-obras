@@ -52,6 +52,8 @@ cp .env.example backend/.env
 cp .env.example frontend/.env
 
 npm run prisma:generate
+npm run prisma:migrate
+npm run prisma:seed
 
 npm run dev
 ```
@@ -59,9 +61,33 @@ npm run dev
 - API: http://localhost:3333 — health: `GET /api/health`
 - SPA: http://localhost:5173
 
-> Modelos do Prisma, migrations e seed são adicionados na próxima etapa
-> (`feat/prisma-schema-seed`). Por isso `npm run prisma:migrate` e `npm run prisma:seed`
-> ainda não criam tabelas nesta fase.
+Após o seed, use os logins de demonstração (senha `senha123`):
+`admin@aurora.local`, `gestor@aurora.local`, `operador@aurora.local`.
+
+## Banco de dados
+
+Modelagem multi-tenant em Prisma (13 entidades) com isolamento por `companyId`, integração
+contrato ↔ obra ↔ ordem de compra e trilha de auditoria (`audit_logs`). O schema vive em
+[backend/prisma/schema.prisma](backend/prisma/schema.prisma); a migration inicial habilita a
+extensão `vector` no PostgreSQL.
+
+### Busca semântica (pgvector)
+
+As tabelas `contract_templates` e `contracts` têm uma coluna `embedding vector(1536)` para busca
+semântica por proximidade de cosseno (`embedding <=> $query`).
+
+O cálculo de embeddings é isolado em um adapter substituível: `embed()` em
+[backend/src/lib/embeddings.ts](backend/src/lib/embeddings.ts). Sem provedor real configurado, é
+usado um gerador interno determinístico (dimensão 1536), suficiente para demonstração local. Para
+plugar um provedor real (ex.: OpenAI), registre-o em `providers` e configure no `.env`:
+
+```bash
+EMBEDDING_PROVIDER=openai
+EMBEDDING_API_KEY=...
+```
+
+Não há índice ANN (HNSW/IVFFlat) por padrão — a busca usa varredura exata sobre a coluna, adequada
+ao volume local. Para escala, crie o índice em uma migration dedicada.
 
 ## Scripts (raiz)
 
