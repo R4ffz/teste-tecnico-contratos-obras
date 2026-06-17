@@ -75,6 +75,28 @@ Content-Type: application/json
 { "name": "João Lima", "email": "joao@aurora.local", "password": "senha123", "role": "OPERADOR" }
 ```
 
+## Gerenciador de Contratos — `/contracts`
+
+Painel consolidado dos contratos ativos/vigentes da empresa, com vigência restante e status
+calculados, filtros e ações rápidas. Tudo escopado por `companyId` do token.
+
+| Método | Rota                          | Role          | Descrição |
+| ------ | ----------------------------- | ------------- | --------- |
+| GET    | `/contracts/manager`          | autenticado   | Painel: parte, tipo, valor, início, encerramento, vigência restante (dias/meses), status e ações. |
+| GET    | `/contracts/manager/alerts`   | autenticado   | Alertas de vencimento por data de encerramento (`?days=30`). |
+| GET    | `/contracts/:id`              | autenticado   | Visualizar contrato (com vínculos de origem/derivados). |
+| POST   | `/contracts/:id/renew`        | ADMIN, GESTOR | Renovar: cria contrato vinculado (`RENOVACAO`), encerra o original, preserva histórico. |
+| POST   | `/contracts/:id/terminate`    | ADMIN, GESTOR | Encerrar: registra `reason` e data. |
+| POST   | `/contracts/:id/addendum`     | ADMIN, GESTOR | Gerar aditivo: cria contrato vinculado ao original (`ADITIVO`). |
+
+Filtros do painel (query): `status` (ATIVO·VENCENDO·ENCERRADO·AGUARDANDO_ASSINATURA), `type`,
+`counterparty` (contém), `expiringInDays`, `startFrom`/`startTo`, `endFrom`/`endTo`.
+
+Status calculado (gerenciador): `ATIVO`, `VENCENDO` (≤ 30 dias do encerramento), `ENCERRADO`
+(encerrado ou vencido), `AGUARDANDO_ASSINATURA`. Vigência restante é derivada da data de
+encerramento em dias e meses. Corpos: renovar `{ months?, startDate?, endDate? }`; encerrar
+`{ reason }`; aditivo `{ title?, value?, endDate?, fieldValues?, note? }`.
+
 ## Assinatura Eletrônica — `/signatures`
 
 Encaminhamento de contrato para assinatura por canal. Cria uma `signature_request` por signatário,
@@ -116,6 +138,7 @@ As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, 
 - `user.created`, `user.updated`, `user.permissions.changed`, `user.deactivated`
 - `signature.sent`, `signature.resent`, `signature.signed`, `signature.expired`, `signature.expired.batch`
 - `contract.signed` (notificação interna ao concluir a assinatura; webhook local opcional via `SIGNATURE_WEBHOOK_URL`)
+- `contract.renewed`, `contract.created` (renovação), `contract.terminated`, `contract.addendum.created`
 
 ## Multi-tenant e segurança
 

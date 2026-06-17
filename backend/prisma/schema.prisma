@@ -37,6 +37,12 @@ enum ContractValueType {
   MENSAL
 }
 
+enum ContractOrigin {
+  NOVO
+  RENOVACAO
+  ADITIVO
+}
+
 enum TemplateFieldType {
   TEXT
   TEXTAREA
@@ -202,6 +208,10 @@ model Contract {
   startDate         DateTime?
   endDate           DateTime?
   signedAt          DateTime?
+  terminatedAt      DateTime?
+  terminationReason String?
+  origin            ContractOrigin               @default(NOVO)
+  originalContractId String?
   fieldValues       Json?
   embedding         Unsupported("vector(1536)")?
   createdAt         DateTime                     @default(now())
@@ -210,12 +220,15 @@ model Contract {
   company           Company            @relation(fields: [companyId], references: [id], onDelete: Cascade)
   template          ContractTemplate?  @relation(fields: [templateId], references: [id], onDelete: SetNull)
   createdBy         User?              @relation("ContractCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  originalContract  Contract?          @relation("ContractLineage", fields: [originalContractId], references: [id], onDelete: SetNull)
+  derivedContracts  Contract[]         @relation("ContractLineage")
   signatureRequests SignatureRequest[]
   obras             Obra[]
 
   @@index([companyId])
   @@index([companyId, status])
   @@index([templateId])
+  @@index([originalContractId])
   @@map("contracts")
 }
 
