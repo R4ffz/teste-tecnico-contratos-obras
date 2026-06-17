@@ -24,6 +24,17 @@ const schema = z
     JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
     UPLOAD_DIR: z.string().default('uploads'),
     MAX_UPLOAD_MB: z.coerce.number().default(10),
+    SMTP_HOST: z.string().optional(),
+    SMTP_PORT: z.coerce.number().optional(),
+    SMTP_USER: z.string().optional(),
+    SMTP_PASS: z.string().optional(),
+    MAIL_FROM: z.string().default('Contratos SaaS <no-reply@contratos.local>'),
+    WHATSAPP_MODE: z.enum(['link', 'mock']).default('link'),
+    SIGNATURE_TOKEN_TTL_HOURS: z.coerce.number().default(72),
+    SIGNATURE_WEBHOOK_URL: z.preprocess(
+      (value) => (value === '' ? undefined : value),
+      z.string().url().optional(),
+    ),
     EMBEDDING_PROVIDER: z.string().optional(),
     EMBEDDING_API_KEY: z.string().optional(),
   })

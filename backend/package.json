@@ -10,6 +10,7 @@
     "lint": "eslint src",
     "typecheck": "tsc --noEmit",
     "smoke:auth": "tsx scripts/smoke-auth.ts",
+    "smoke:signature": "tsx scripts/smoke-signature.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts"

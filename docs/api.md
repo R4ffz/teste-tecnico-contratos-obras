@@ -75,6 +75,38 @@ Content-Type: application/json
 { "name": "João Lima", "email": "joao@aurora.local", "password": "senha123", "role": "OPERADOR" }
 ```
 
+## Assinatura Eletrônica — `/signatures`
+
+Encaminhamento de contrato para assinatura por canal. Cria uma `signature_request` por signatário,
+com `token` aleatório, link público e expiração (`SIGNATURE_TOKEN_TTL_HOURS`). Cada envio/tentativa
+é registrado em `attempts` (canal, destino, provider, status, link tokenizado, timestamp). Se nenhum
+signatário for informado no corpo, usa os dados da parte relacionada do contrato.
+
+| Método | Rota                                         | Role          | Descrição |
+| ------ | -------------------------------------------- | ------------- | --------- |
+| POST   | `/signatures/contracts/:contractId/email`    | ADMIN, GESTOR | Encaminha por e-mail. |
+| POST   | `/signatures/contracts/:contractId/whatsapp` | ADMIN, GESTOR | Encaminha por WhatsApp. |
+| POST   | `/signatures/contracts/:contractId/both`     | ADMIN, GESTOR | Encaminha por e-mail e WhatsApp simultaneamente. |
+| GET    | `/signatures/contracts/:contractId`          | autenticado   | Histórico de envios/tentativas do contrato. |
+| GET    | `/signatures/:id`                            | autenticado   | Detalhe de uma solicitação. |
+| POST   | `/signatures/:id/resend`                     | ADMIN, GESTOR | Reenvia (novo token + nova tentativa). |
+| POST   | `/signatures/expire-overdue`                 | ADMIN, GESTOR | Marca como `EXPIRADO` as solicitações vencidas da empresa. |
+
+Corpo opcional dos envios: `{ "signers": [{ "name": "...", "email": "...", "phone": "..." }] }`.
+
+Status da solicitação: `AGUARDANDO`, `ASSINADO`, `EXPIRADO`.
+
+### Rotas públicas (sem autenticação) — `/public/sign`
+
+| Método | Rota                    | Descrição |
+| ------ | ----------------------- | --------- |
+| GET    | `/public/sign/:token`   | Dados mínimos do contrato para a tela de assinatura (sem ids internos, sem dados sensíveis). Expira de forma preguiçosa se vencido. |
+| POST   | `/public/sign/:token`   | Conclui a assinatura. Marca a solicitação como `ASSINADO`; quando todas as solicitações do contrato são assinadas, o contrato vai para `ASSINADO` (`signedAt`) e dispara o evento interno `contract.signed`. |
+
+O token é aleatório e não carrega dados; respostas públicas não expõem `companyId`, ids internos,
+e-mail/telefone do signatário ou hashes. Assinar um link expirado retorna 410; assinar um já
+assinado retorna 409.
+
 ## Auditoria
 
 As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, `entityId`, `companyId`, `payload`, `createdAt`):
@@ -82,6 +114,8 @@ As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, 
 - `auth.login`
 - `company.registered`, `company.updated`
 - `user.created`, `user.updated`, `user.permissions.changed`, `user.deactivated`
+- `signature.sent`, `signature.resent`, `signature.signed`, `signature.expired`, `signature.expired.batch`
+- `contract.signed` (notificação interna ao concluir a assinatura; webhook local opcional via `SIGNATURE_WEBHOOK_URL`)
 
 ## Multi-tenant e segurança
 
