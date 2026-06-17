@@ -7,7 +7,7 @@ export async function sendWhatsApp(request: NotificationRequest): Promise<Notifi
   const provider = env.WHATSAPP_MODE === 'mock' ? 'mock' : 'wa.me-link';
   const waLink = `https://wa.me/${digits}?text=${encodeURIComponent(`${request.message} ${request.link}`)}`;
 
-  if (env.NODE_ENV !== 'test') {
+  if (env.NODE_ENV === 'development') {
     console.log(`[whatsapp:${provider}] para ${request.to || '(sem destino)'} | ${ok ? waLink : 'destino inválido'}`);
   }
 

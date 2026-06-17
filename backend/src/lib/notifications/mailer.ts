@@ -5,7 +5,7 @@ export async function sendEmail(request: NotificationRequest): Promise<Notificat
   const provider = env.SMTP_HOST ? `smtp:${env.SMTP_HOST}` : 'local-log';
   const ok = Boolean(request.to);
 
-  if (env.NODE_ENV !== 'test') {
+  if (env.NODE_ENV === 'development') {
     console.log(`[mailer:${provider}] de ${env.MAIL_FROM} para ${request.to || '(sem destino)'} | ${request.link}`);
   }
 

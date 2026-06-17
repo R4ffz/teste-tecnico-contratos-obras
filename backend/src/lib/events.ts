@@ -8,7 +8,7 @@ type ContractSignedEvent = {
 };
 
 export async function emitContractSigned(event: ContractSignedEvent): Promise<void> {
-  if (env.NODE_ENV !== 'test') {
+  if (env.NODE_ENV === 'development') {
     console.log(`[event] contract.signed -> ${event.contractId} (${event.title})`);
   }
 

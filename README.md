@@ -4,6 +4,16 @@ SaaS local (multi-tenant) para o ciclo de vida de contratos — criação a part
 assinatura eletrônica (e-mail/WhatsApp), acompanhamento de vigência — e gestão operacional e
 financeira de obras (roteiro, vistorias, custos, ordens de compra).
 
+## Módulos
+
+Contratos & Assinaturas: Dashboard, Contratos (busca/filtros/paginação), Templates, Novo Contrato
+(builder com preview), Assinaturas (e-mail/WhatsApp/ambos, link público tokenizado), Gerenciador
+(vigência, ações: visualizar/renovar/encerrar/aditivo).
+
+Obras & Configurações: Obras, Detalhe de Obra (roteiro, custos, vistorias inicial/final, manutenções,
+O.C.), Ordens de Compra (CNPJ pagador, itens, status), Relatórios (consulta + CSV), Parametrização e
+Gestão de Usuários. Multi-tenant por `companyId`, uploads locais e trilha de auditoria.
+
 ## Stack
 
 | Camada        | Tecnologia                     |
@@ -102,8 +112,26 @@ ao volume local. Para escala, crie o índice em uma migration dedicada.
 | `npm run prisma:generate` | Gera o Prisma Client                      |
 | `npm run prisma:migrate` | Aplica migrations (dev)                    |
 | `npm run prisma:seed`    | Popula dados de demonstração               |
+| `npm run smoke:auth` … `smoke:dashboard` | Smoke tests por módulo (exigem DB no estado do seed) |
+
+## Validação
+
+Antes de cada smoke, rode `npm run prisma:seed` (os smokes conferem contagens do cenário do seed):
+
+```bash
+npm run typecheck
+npm run lint
+npm run build
+npm run prisma:seed && npm run smoke:auth -w backend
+```
+
+Smokes disponíveis (workspace backend): `smoke:auth`, `smoke:signature`, `smoke:contracts-api`,
+`smoke:contract-manager`, `smoke:obras`, `smoke:purchase-orders`, `smoke:uploads`, `smoke:dashboard`.
 
 ## Documentação
 
+- [docs/api.md](docs/api.md) — endpoints da API
 - [docs/ANALYSIS.md](docs/ANALYSIS.md) — diagnóstico técnico e plano de execução
 - [docs/PLAN.md](docs/PLAN.md) — decisões de arquitetura e roadmap
+- [docs/design-direction.md](docs/design-direction.md) — direção visual do frontend
+- [docs/obras-praticas.md](docs/obras-praticas.md) — práticas de mercado de gestão de obras
