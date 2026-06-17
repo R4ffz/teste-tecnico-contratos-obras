@@ -4,6 +4,7 @@ export default {
     extend: {
       colors: {
         paper: '#faf8f4',
+        surface: '#fffdf9',
         ink: {
           DEFAULT: '#1c1b18',
           50: '#f7f6f3',
@@ -30,16 +31,30 @@ export default {
           800: '#6a3216',
           900: '#582c16',
         },
+        vigente: { DEFAULT: '#2f7d5b', tint: '#e3f0e9' },
+        vencendo: { DEFAULT: '#b8791b', tint: '#f7e9cf' },
+        vencido: { DEFAULT: '#a8331f', tint: '#f6ddd6' },
+        info: { DEFAULT: '#3f5a73', tint: '#e2e8ef' },
       },
       fontFamily: {
-        display: ['Sora', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'system-ui', 'sans-serif'],
-      },
-      boxShadow: {
-        card: '0 1px 2px rgba(28,27,24,0.06), 0 8px 24px -12px rgba(28,27,24,0.18)',
+        display: ['"Space Grotesk"', 'system-ui', 'sans-serif'],
+        sans: ['"Hanken Grotesk"', 'system-ui', 'sans-serif'],
+        serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+        mono: ['"IBM Plex Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
+        md: '0.375rem',
+        lg: '0.5rem',
+        xl: '0.75rem',
         xl2: '1rem',
+      },
+      boxShadow: {
+        card: '0 1px 2px rgba(28,27,24,0.05), 0 10px 24px -16px rgba(28,27,24,0.25)',
+        rail: '1px 0 0 rgba(28,27,24,0.08)',
+        pop: '0 12px 32px -12px rgba(28,27,24,0.35)',
+      },
+      ringColor: {
+        focus: '#c2611d',
       },
     },
   },

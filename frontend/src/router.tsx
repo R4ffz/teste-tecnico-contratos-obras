@@ -12,6 +12,7 @@ import { PurchaseOrders } from './pages/PurchaseOrders';
 import { Reports } from './pages/Reports';
 import { Settings } from './pages/Settings';
 import { Users } from './pages/Users';
+import { UiKit } from './pages/UiKit';
 
 export const router = createBrowserRouter([
   {
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { path: 'relatorios', element: <Reports /> },
       { path: 'parametrizacao', element: <Settings /> },
       { path: 'usuarios', element: <Users /> },
+      { path: 'ui-kit', element: <UiKit /> },
     ],
   },
 ]);
