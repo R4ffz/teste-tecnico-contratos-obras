@@ -11,6 +11,7 @@ import { purchaseOrdersRouter } from '../modules/purchase-orders/purchase-orders
 import { uploadsRouter } from '../modules/uploads/uploads.routes';
 import { dashboardRouter } from '../modules/dashboard/dashboard.routes';
 import { reportsRouter } from '../modules/reports/reports.routes';
+import { settingsRouter } from '../modules/settings/settings.routes';
 import { auditRouter } from '../modules/audit/audit.routes';
 
 export const router = Router();
@@ -35,4 +36,5 @@ router.use('/purchase-orders', purchaseOrdersRouter);
 router.use('/uploads', uploadsRouter);
 router.use('/dashboard', dashboardRouter);
 router.use('/reports', reportsRouter);
+router.use('/settings', settingsRouter);
 router.use('/audit', auditRouter);

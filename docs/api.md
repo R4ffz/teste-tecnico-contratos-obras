@@ -193,6 +193,38 @@ O token é aleatório e não carrega dados; respostas públicas não expõem `co
 e-mail/telefone do signatário ou hashes. Assinar um link expirado retorna 410; assinar um já
 assinado retorna 409.
 
+## Dashboard — `/dashboard`
+
+| Método | Rota                  | Role        | Descrição |
+| ------ | --------------------- | ----------- | --------- |
+| GET    | `/dashboard/metrics`  | autenticado | KPIs reais do banco (sem mock), escopados por empresa. |
+
+Retorna: `contracts` (total, por status, vencendo, valorTotal, valorMensal), `obras` (total, por
+status, orçado, realizado, desvio), `purchaseOrders` (total, por status, total geral, por obra) e
+`alerts` (contratos vencendo conforme prazo parametrizado; obras com estouro de orçamento).
+
+## Relatórios — `/reports`
+
+Consultáveis por período (`from`/`to`), status, tipo, contrato e obra. `?format=csv` exporta CSV
+(com proteção contra injeção de fórmula); padrão JSON.
+
+| Método | Rota                       | Filtros |
+| ------ | -------------------------- | ------- |
+| GET    | `/reports/contracts`       | `from,to,status,type,contractId,format` |
+| GET    | `/reports/obras`           | `from,to,status,contractId,format` |
+| GET    | `/reports/custos`          | `from,to,obraId,categoria,format` |
+| GET    | `/reports/purchase-orders` | `from,to,status,obraId,format` |
+
+## Parametrização — `/settings`
+
+| Método | Rota         | Role        | Descrição |
+| ------ | ------------ | ----------- | --------- |
+| GET    | `/settings`  | autenticado | Enums de referência (tipos de contrato, categorias de custo, status) + parâmetros editáveis. |
+| PATCH  | `/settings`  | ADMIN       | Atualiza `payerCnpjs`, `contractExpiryAlertDays`, `signatureValidityHours`. |
+
+Os CNPJs pagadores incluem o CNPJ da empresa; `contractExpiryAlertDays` controla o horizonte dos
+alertas de vigência do dashboard. Gestão de usuários multi-tenant: ver seção Usuários.
+
 ## Auditoria
 
 As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, `entityId`, `companyId`, `payload`, `createdAt`):
@@ -208,6 +240,7 @@ As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, 
 - `obra.vistoria.created`, `obra.custo.created`, `obra.custo.deleted`, `obra.maintenance.created`, `obra.maintenance.deleted`
 - `purchase_order.created`, `purchase_order.updated`, `purchase_order.emitted`, `purchase_order.status.changed`, `purchase_order.deleted`
 - `upload.created`, `upload.deleted`
+- `settings.updated`
 
 ## Multi-tenant e segurança
 
