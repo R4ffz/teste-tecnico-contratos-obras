@@ -1,4 +1,10 @@
+import { SignatureStatus } from '@prisma/client';
 import { z } from 'zod';
+
+export const listSignaturesQuerySchema = z.object({
+  status: z.nativeEnum(SignatureStatus).optional(),
+  contractId: z.string().uuid().optional(),
+});
 
 const signerSchema = z.object({
   name: z.string().min(2),
@@ -16,3 +22,4 @@ export const signContractSchema = z.object({
 
 export type SendSignatureInput = z.infer<typeof sendSignatureSchema>;
 export type SignContractInput = z.infer<typeof signContractSchema>;
+export type ListSignaturesQueryInput = z.infer<typeof listSignaturesQuerySchema>;

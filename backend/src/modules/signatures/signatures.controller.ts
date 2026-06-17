@@ -1,6 +1,15 @@
 import { SignatureChannel } from '@prisma/client';
 import { Request, Response } from 'express';
 import * as service from './signatures.service';
+import { ListSignaturesQueryInput } from './signatures.schema';
+
+export async function listAllController(req: Request, res: Response) {
+  const signatureRequests = await service.listSignatures(
+    req.companyId!,
+    req.query as unknown as ListSignaturesQueryInput,
+  );
+  res.json({ signatureRequests });
+}
 
 export async function sendEmailController(req: Request, res: Response) {
   const result = await service.sendForSignature(

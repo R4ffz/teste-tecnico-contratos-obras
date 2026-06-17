@@ -1,4 +1,10 @@
-import { Contract, ContractOrigin, ContractStatus, Prisma } from '@prisma/client';
+import {
+  Contract,
+  ContractOrigin,
+  ContractStatus,
+  ContractValueType,
+  Prisma,
+} from '@prisma/client';
 import { prisma } from '../../config/prisma';
 import { recordAudit } from '../../lib/audit';
 import { AppError } from '../../utils/AppError';
@@ -10,7 +16,14 @@ import {
   computeVigencia,
   diffDays,
 } from './contract.calc';
-import { AddendumInput, ManagerQueryInput, RenewInput, TerminateInput } from './contracts.schema';
+import {
+  AddendumInput,
+  CreateContractInput,
+  ListContractsQueryInput,
+  ManagerQueryInput,
+  RenewInput,
+  TerminateInput,
+} from './contracts.schema';
 
 const ACTIVE_CONTRACT_STATUSES: ContractStatus[] = [
   ContractStatus.ASSINADO,
@@ -22,6 +35,7 @@ function toManagerRow(contract: Contract, ref: Date) {
   const managerStatus = classifyManagerStatus(contract, ref);
   return {
     id: contract.id,
+    title: contract.title,
     counterpartyName: contract.counterpartyName,
     type: contract.type,
     value: contract.value,
@@ -127,6 +141,82 @@ function copyableFieldValues(value: Prisma.JsonValue | null): Record<string, unk
     return value as Record<string, unknown>;
   }
   return {};
+}
+
+export async function listContracts(
+  companyId: string,
+  filters: ListContractsQueryInput,
+  ref: Date = new Date(),
+) {
+  const where: Prisma.ContractWhereInput = { companyId };
+  if (filters.status) where.status = filters.status;
+  if (filters.type) where.type = filters.type;
+  if (filters.q) {
+    where.OR = [
+      { title: { contains: filters.q, mode: 'insensitive' } },
+      { counterpartyName: { contains: filters.q, mode: 'insensitive' } },
+    ];
+  }
+
+  const page = filters.page ?? 1;
+  const pageSize = filters.pageSize ?? 10;
+
+  const [total, contracts] = await Promise.all([
+    prisma.contract.count({ where }),
+    prisma.contract.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: (page - 1) * pageSize,
+      take: pageSize,
+    }),
+  ]);
+
+  return { total, page, pageSize, items: contracts.map((contract) => toManagerRow(contract, ref)) };
+}
+
+export async function createContract(
+  companyId: string,
+  actorId: string,
+  input: CreateContractInput,
+) {
+  if (input.templateId) {
+    const template = await prisma.contractTemplate.findFirst({
+      where: { id: input.templateId, companyId },
+      select: { id: true },
+    });
+    if (!template) throw new AppError(400, 'Template inválido para esta empresa');
+  }
+
+  const contract = await prisma.contract.create({
+    data: {
+      companyId,
+      createdById: actorId,
+      templateId: input.templateId,
+      title: input.title,
+      type: input.type,
+      status: ContractStatus.RASCUNHO,
+      counterpartyName: input.counterpartyName,
+      counterpartyDoc: input.counterpartyDoc,
+      counterpartyEmail: input.counterpartyEmail,
+      counterpartyPhone: input.counterpartyPhone,
+      value: input.value,
+      valueType: input.valueType ?? ContractValueType.TOTAL,
+      startDate: input.startDate,
+      endDate: input.endDate,
+      fieldValues: input.fieldValues as Prisma.InputJsonValue,
+    },
+  });
+
+  await recordAudit({
+    companyId,
+    userId: actorId,
+    action: 'contract.created',
+    entityType: 'contract',
+    entityId: contract.id,
+    payload: { title: contract.title, templateId: input.templateId ?? null },
+  });
+
+  return contract;
 }
 
 export async function renew(

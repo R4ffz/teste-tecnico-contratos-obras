@@ -8,7 +8,9 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import {
   addendumController,
   alertsController,
+  createController,
   getController,
+  listController,
   listManagerController,
   renewController,
   terminateController,
@@ -16,6 +18,8 @@ import {
 import {
   addendumSchema,
   alertsQuerySchema,
+  createContractSchema,
+  listContractsQuerySchema,
   managerQuerySchema,
   renewSchema,
   terminateSchema,
@@ -25,6 +29,13 @@ export const contractsRouter = Router();
 
 contractsRouter.use(requireAuth, tenantGuard);
 
+contractsRouter.get('/', validate(listContractsQuerySchema, 'query'), asyncHandler(listController));
+contractsRouter.post(
+  '/',
+  requireRole(UserRole.ADMIN, UserRole.GESTOR),
+  validate(createContractSchema),
+  asyncHandler(createController),
+);
 contractsRouter.get('/manager', validate(managerQuerySchema, 'query'), asyncHandler(listManagerController));
 contractsRouter.get('/manager/alerts', validate(alertsQuerySchema, 'query'), asyncHandler(alertsController));
 contractsRouter.get('/:id', asyncHandler(getController));

@@ -8,17 +8,20 @@ import { asyncHandler } from '../../utils/asyncHandler';
 import {
   expireController,
   getController,
+  listAllController,
   listController,
   resendController,
   sendBothController,
   sendEmailController,
   sendWhatsAppController,
 } from './signatures.controller';
-import { sendSignatureSchema } from './signatures.schema';
+import { listSignaturesQuerySchema, sendSignatureSchema } from './signatures.schema';
 
 export const signaturesRouter = Router();
 
 signaturesRouter.use(requireAuth, tenantGuard);
+
+signaturesRouter.get('/', validate(listSignaturesQuerySchema, 'query'), asyncHandler(listAllController));
 
 signaturesRouter.post(
   '/contracts/:contractId/email',

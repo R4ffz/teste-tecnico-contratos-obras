@@ -8,7 +8,11 @@ import { NotificationResult } from '../../lib/notifications/types';
 import { sendWhatsApp } from '../../lib/notifications/whatsapp';
 import { generateSignatureToken } from '../../lib/token';
 import { AppError } from '../../utils/AppError';
-import { SendSignatureInput, SignContractInput } from './signatures.schema';
+import {
+  ListSignaturesQueryInput,
+  SendSignatureInput,
+  SignContractInput,
+} from './signatures.schema';
 
 type SignerInput = { name: string; email?: string; phone?: string };
 
@@ -173,6 +177,18 @@ export async function resend(companyId: string, actorId: string, id: string) {
   });
 
   return { id: updated.id, status: updated.status, link, expiresAt: updated.expiresAt };
+}
+
+export function listSignatures(companyId: string, filters: ListSignaturesQueryInput) {
+  return prisma.signatureRequest.findMany({
+    where: {
+      companyId,
+      ...(filters.status ? { status: filters.status } : {}),
+      ...(filters.contractId ? { contractId: filters.contractId } : {}),
+    },
+    orderBy: { createdAt: 'desc' },
+    include: { contract: { select: { id: true, title: true, counterpartyName: true } } },
+  });
 }
 
 export async function listByContract(companyId: string, contractId: string) {

@@ -1,5 +1,31 @@
-import { ContractType } from '@prisma/client';
+import { ContractStatus, ContractType, ContractValueType } from '@prisma/client';
 import { z } from 'zod';
+
+export const listContractsQuerySchema = z.object({
+  status: z.nativeEnum(ContractStatus).optional(),
+  type: z.nativeEnum(ContractType).optional(),
+  q: z.string().min(1).optional(),
+  page: z.coerce.number().int().positive().optional(),
+  pageSize: z.coerce.number().int().positive().max(100).optional(),
+});
+
+export const createContractSchema = z.object({
+  templateId: z.string().uuid().optional(),
+  title: z.string().min(2),
+  type: z.nativeEnum(ContractType),
+  counterpartyName: z.string().min(2),
+  counterpartyDoc: z.string().optional(),
+  counterpartyEmail: z.string().email().optional(),
+  counterpartyPhone: z.string().optional(),
+  value: z.coerce.number().nonnegative().optional(),
+  valueType: z.nativeEnum(ContractValueType).optional(),
+  startDate: z.coerce.date().optional(),
+  endDate: z.coerce.date().optional(),
+  fieldValues: z.record(z.unknown()).optional(),
+});
+
+export type ListContractsQueryInput = z.infer<typeof listContractsQuerySchema>;
+export type CreateContractInput = z.infer<typeof createContractSchema>;
 
 export const managerQuerySchema = z.object({
   status: z.enum(['ATIVO', 'VENCENDO', 'ENCERRADO', 'AGUARDANDO_ASSINATURA']).optional(),

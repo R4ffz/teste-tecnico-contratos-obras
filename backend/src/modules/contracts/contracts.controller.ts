@@ -1,7 +1,24 @@
 import { Request, Response } from 'express';
 import { VENCENDO_THRESHOLD_DAYS } from './contract.calc';
 import * as service from './contracts.service';
-import { AlertsQueryInput, ManagerQueryInput } from './contracts.schema';
+import {
+  AlertsQueryInput,
+  ListContractsQueryInput,
+  ManagerQueryInput,
+} from './contracts.schema';
+
+export async function listController(req: Request, res: Response) {
+  const result = await service.listContracts(
+    req.companyId!,
+    req.query as unknown as ListContractsQueryInput,
+  );
+  res.json(result);
+}
+
+export async function createController(req: Request, res: Response) {
+  const contract = await service.createContract(req.companyId!, req.user!.id, req.body);
+  res.status(201).json({ contract });
+}
 
 export async function listManagerController(req: Request, res: Response) {
   const filters = req.query as unknown as ManagerQueryInput;
