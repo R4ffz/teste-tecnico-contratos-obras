@@ -12,6 +12,7 @@
     "smoke:auth": "tsx scripts/smoke-auth.ts",
     "smoke:signature": "tsx scripts/smoke-signature.ts",
     "smoke:contract-manager": "tsx scripts/smoke-contract-manager.ts",
+    "smoke:obras": "tsx scripts/smoke-obras.ts",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:seed": "tsx prisma/seed.ts"

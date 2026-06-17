@@ -97,6 +97,35 @@ Status calculado (gerenciador): `ATIVO`, `VENCENDO` (≤ 30 dias do encerramento
 encerramento em dias e meses. Corpos: renovar `{ months?, startDate?, endDate? }`; encerrar
 `{ reason }`; aditivo `{ title?, value?, endDate?, fieldValues?, note? }`.
 
+## Gestão de Obras — `/obras`
+
+Gestão operacional e financeira de obras, escopada por `companyId`. Práticas de mercado aplicadas
+em [docs/obras-praticas.md](obras-praticas.md).
+
+| Método | Rota                                   | Role          | Descrição |
+| ------ | -------------------------------------- | ------------- | --------- |
+| GET    | `/obras`                               | autenticado   | Lista obras (filtros `status`, `contractId`) com contagens. |
+| POST   | `/obras`                               | ADMIN, GESTOR | Cria obra (vínculo opcional a contrato; `seedRoteiro` gera roteiro padrão). |
+| GET    | `/obras/:id`                           | autenticado   | Detalhe completo: etapas, vistorias (+fotos), custos, manutenções, O.C., contrato e resumo. |
+| GET    | `/obras/:id/summary`                   | autenticado   | Progresso físico, progresso financeiro, resumo de custos e próximos marcos. |
+| PATCH  | `/obras/:id`                           | ADMIN, GESTOR | Atualiza dados/status (PLANEJAMENTO·EXECUCAO·PAUSADA·CONCLUIDA·CANCELADA). |
+| DELETE | `/obras/:id`                           | ADMIN, GESTOR | Remove a obra (cascata). |
+| POST   | `/obras/:id/steps`                     | ADMIN, GESTOR | Adiciona etapa do roteiro (fase: PLANEJAMENTO·EXECUCAO·ENTREGA·POS_ENTREGA·OUTROS). |
+| PATCH  | `/obras/:id/steps/:stepId`             | ADMIN, GESTOR | Atualiza etapa (status conclui com `completedAt` automático). |
+| DELETE | `/obras/:id/steps/:stepId`             | ADMIN, GESTOR | Remove etapa. |
+| POST   | `/obras/:id/vistorias`                 | ADMIN, GESTOR | Vistoria INICIAL/FINAL (descrição, checklist, responsável, data, conclusão, fotos, comparação). |
+| GET    | `/obras/:id/vistorias`                 | autenticado   | Lista vistorias com fotos (uploads). |
+| POST   | `/obras/:id/custos`                    | ADMIN, GESTOR | Lança custo por categoria. |
+| GET    | `/obras/:id/custos`                    | autenticado   | Lista custos. |
+| DELETE | `/obras/:id/custos/:custoId`           | ADMIN, GESTOR | Remove custo. |
+| POST   | `/obras/:id/maintenances`              | ADMIN, GESTOR | Registra manutenção/intervenção (com fotos). |
+| GET    | `/obras/:id/maintenances`              | autenticado   | Lista manutenções. |
+| DELETE | `/obras/:id/maintenances/:maintenanceId` | ADMIN, GESTOR | Remove manutenção. |
+
+Categorias de custo: MATERIAL, MAO_DE_OBRA, SERVICO_TERCEIROS, EQUIPAMENTO, TAXA, IMPREVISTO,
+MANUTENCAO, OUTROS. O progresso financeiro (`realizado`) soma `obra_custos`; manutenções são
+eventos operacionais (custos eventuais entram como `obra_custos` categoria MANUTENCAO).
+
 ## Assinatura Eletrônica — `/signatures`
 
 Encaminhamento de contrato para assinatura por canal. Cria uma `signature_request` por signatário,
@@ -139,6 +168,9 @@ As ações relevantes gravam em `audit_logs` (`action`, `userId`, `entityType`, 
 - `signature.sent`, `signature.resent`, `signature.signed`, `signature.expired`, `signature.expired.batch`
 - `contract.signed` (notificação interna ao concluir a assinatura; webhook local opcional via `SIGNATURE_WEBHOOK_URL`)
 - `contract.renewed`, `contract.created` (renovação), `contract.terminated`, `contract.addendum.created`
+- `obra.created`, `obra.updated`, `obra.status.changed`, `obra.deleted`
+- `obra.step.created`, `obra.step.updated`, `obra.step.deleted`
+- `obra.vistoria.created`, `obra.custo.created`, `obra.custo.deleted`, `obra.maintenance.created`, `obra.maintenance.deleted`
 
 ## Multi-tenant e segurança
 
